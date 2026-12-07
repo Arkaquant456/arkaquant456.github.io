@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arka Quant — Pine Script & Trading Automation Studio</title>
+<meta name="description" content="Arka Quant builds clean, non-repainting TradingView indicators, strategies and alert automation. Custom Pine Script v6 development, conversions and ready-made toolkits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1220'/%3E%3Ccircle cx='32' cy='38' r='12' fill='%23F5A524'/%3E%3Crect x='10' y='38' width='44' height='14' fill='%230B1220'/%3E%3Crect x='14' y='44' width='36' height='3' rx='1.5' fill='%23F5A524'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1220; --ink-2:#111A2E; --line:#22304D; --text:#E7ECF5; --muted:#93A0B8;
+    --sun:#F5A524; --sun-2:#FFCB6B; --up:#2BC48A; --down:#F0605D;
+    --radius:16px; --max:1120px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--ink);color:var(--text);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;letter-spacing:-.02em}
+  .mono{font-family:"JetBrains Mono",monospace}
+
+  /* nav */
+  header{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk";font-weight:700;font-size:20px}
+  .brand svg{width:34px;height:34px}
+  .links{display:flex;gap:28px;font-size:15px;color:var(--muted)}
+  .links a:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px;transition:.2s}
+  .btn-sun{background:var(--sun);color:#1a1200}
+  .btn-sun:hover{background:var(--sun-2)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--sun)}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;padding:96px 0 80px}
+  .hero::before{content:"";position:absolute;left:50%;top:-340px;width:900px;height:900px;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(245,165,36,.22) 0%,rgba(245,165,36,0) 60%);pointer-events:none}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+  .eyebrow{display:inline-block;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sun);margin-bottom:18px}
+  .hero h1{font-size:clamp(38px,5vw,60px);margin-bottom:20px}
+  .hero h1 span{color:var(--sun)}
+  .hero p.lead{font-size:19px;color:var(--muted);max-width:540px;margin-bottom:32px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap}
+  .code{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:22px;font-size:13.5px;line-height:1.75;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .code .bar{display:flex;gap:6px;margin-bottom:14px}
+  .code .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .c-k{color:#C792EA}.c-f{color:#82AAFF}.c-s{color:#C3E88D}.c-c{color:#5C6B88}.c-n{color:var(--sun-2)}
+
+  /* sections */
+  section{padding:88px 0}
+  .sec-head{max-width:640px;margin-bottom:48px}
+  .sec-head h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}
+  .sec-head p{color:var(--muted);font-size:17px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column}
+  .card:hover{border-color:#36507E}
+  .card .ico{width:44px;height:44px;border-radius:12px;background:rgba(245,165,36,.12);display:grid;place-items:center;margin-bottom:18px}
+  .card h3{font-size:20px;margin-bottom:10px}
+  .card p{color:var(--muted);font-size:15px;margin-bottom:18px;flex:1}
+  .card ul{list-style:none;color:var(--muted);font-size:14.5px;margin-bottom:20px}
+  .card li{padding-left:22px;position:relative;margin:6px 0}
+  .card li::before{content:"";position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:2px;background:var(--up)}
+  .price{font-family:"Space Grotesk";font-size:15px;color:var(--text);border-top:1px solid var(--line);padding-top:16px}
+  .price b{font-size:22px;color:var(--sun)}
+  .tag{display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-bottom:14px;align-self:flex-start}
+  .tag.soon{border-color:rgba(245,165,36,.5);color:var(--sun)}
+
+  .alt{background:linear-gradient(180deg,var(--ink) 0%,#0D1528 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s}
+  .step{padding:24px;border-left:2px solid var(--line)}
+  .step::before{counter-increment:s;content:"0" counter(s);font-family:"JetBrains Mono";color:var(--sun);font-size:14px;display:block;margin-bottom:10px}
+  .step h3{font-size:18px;margin-bottom:8px}
+  .step p{color:var(--muted);font-size:15px}
+
+  .principles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .pr{display:flex;gap:14px;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--ink-2)}
+  .pr svg{flex:0 0 22px;margin-top:3px}
+  .pr h3{font-size:17px;margin-bottom:4px}
+  .pr p{color:var(--muted);font-size:14.5px}
+
+  .faq details{border-bottom:1px solid var(--line);padding:20px 0}
+  .faq summary{cursor:pointer;font-family:"Space Grotesk";font-size:18px;list-style:none;display:flex;justify-content:space-between}
+  .faq summary::after{content:"+";color:var(--sun);font-size:22px;line-height:1}
+  .faq details[open] summary::after{content:"–"}
+  .faq p{color:var(--muted);margin-top:12px;max-width:760px}
+
+  .contact{text-align:center}
+  .contact .box{background:var(--ink-2);border:1px solid var(--line);border-radius:24px;padding:56px 28px;position:relative;overflow:hidden}
+  .contact .box::before{content:"";position:absolute;left:50%;bottom:-260px;width:520px;height:520px;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(245,165,36,.18),rgba(245,165,36,0) 65%)}
+  .contact h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px;position:relative}
+  .contact p{color:var(--muted);margin-bottom:28px;position:relative}
+  .contact .cta{justify-content:center;position:relative}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:13.5px}
+  footer .row{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:20px}
+  footer .disc{max-width:860px;line-height:1.65}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr}
+    .grid3,.steps{grid-template-columns:1fr 1fr}
+    .principles{grid-template-columns:1fr}
+    .links{display:none}
+  }
+  @media (max-width:600px){ .grid3,.steps{grid-template-columns:1fr} section{padding:64px 0} .hero{padding:64px 0} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top" aria-label="Arka Quant home">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#111A2E" stroke="#22304D"/>
+          <g stroke="#F5A524" stroke-width="3.2" stroke-linecap="round">
+            <line x1="32" y1="12" x2="32" y2="18"/><line x1="17" y1="18" x2="21" y2="22.5"/><line x1="47" y1="18" x2="43" y2="22.5"/>
+            <line x1="10" y1="31" x2="16" y2="31"/><line x1="48" y1="31" x2="54" y2="31"/>
+          </g>
+          <path d="M18 40a14 14 0 0 1 28 0z" fill="#F5A524"/>
+          <rect x="20" y="44" width="5" height="9" rx="1.5" fill="#2BC48A"/>
+          <rect x="29.5" y="42" width="5" height="11" rx="1.5" fill="#E7ECF5"/>
+          <rect x="39" y="45" width="5" height="8" rx="1.5" fill="#2BC48A"/>
+        </svg>
+        Arka Quant
+      </a>
+      <div class="links">
+        <a href="#services">Services</a><a href="#tools">Tools</a><a href="#process">Process</a><a href="#faq">FAQ</a>
+      </div>
+      <a class="btn btn-sun" href="#contact">Start a project</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Pine Script & trading automation studio</span>
+        <h1>Your trading ideas,<br>coded <span>clean</span>.</h1>
+        <p class="lead">Arka Quant turns your rules into reliable TradingView indicators, strategies and alert automation — non-repainting, documented and built in Pine Script v6.</p>
+        <div class="cta">
+          <a class="btn btn-sun" href="#contact">Get a free quote</a>
+          <a class="btn btn-ghost" href="#services">See services</a>
+        </div>
+      </div>
+      <div class="code mono" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i></div>
+<span class="c-c">//@version=6</span><br>
+<span class="c-f">indicator</span>(<span class="c-s">"Your Strategy — by Arka Quant"</span>, overlay=<span class="c-k">true</span>)<br>
+<span class="c-c">// confirmed bar only: no repainting</span><br>
+htf = <span class="c-f">request.security</span>(syminfo.tickerid, <span class="c-s">"60"</span>,<br>
+&nbsp;&nbsp;close[<span class="c-n">1</span>], lookahead=barmerge.lookahead_on)<br>
+longCond = <span class="c-f">ta.crossover</span>(close, htf) <span class="c-k">and</span> barstate.isconfirmed<br>
+<span class="c-f">alertcondition</span>(longCond, <span class="c-s">"Long"</span>, <span class="c-s">"{{ticker}} long"</span>)<br>
+<span class="c-f">plotshape</span>(longCond, style=shape.triangleup,<br>
+&nbsp;&nbsp;location=location.belowbar, color=<span class="c-f">color.new</span>(#2BC48A, <span class="c-n">0</span>))
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Custom development</h2>
+        <p>You bring the rules. We write, test and document the code. Fixed quotes, no surprises.</p>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></div>
+          <h3>Custom indicator</h3>
+          <p>Your idea turned into a clean, configurable TradingView indicator with inputs, visuals and alerts.</p>
+          <ul><li>Pine Script v6, commented code</li><li>Non-repainting by design</li><li>Alerts ready for any condition</li></ul>
+          <div class="price">From <b>$150</b></div>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-5"/><path d="M8 21h8"/></svg></div>
+          <h3>Strategy + automation</h3>
+          <p>Backtestable strategy with entries, exits and risk inputs, plus webhook alerts for your execution platform.</p>
+          <ul><li>Realistic backtest settings</li><li>Webhook JSON alert messages</li><li>Setup guide included</li></ul>
+          <div class="price">From <b>$300</b></div>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2"><path d="M4 7h11l-3-3"/><path d="M20 17H9l3 3"/></svg></div>
+          <h3>Conversion & fixes</h3>
+          <p>MT4/MT5, ThinkScript or older Pine versions converted to Pine v6 — or your existing script debugged and fixed.</p>
+          <ul><li>v4/v5 → v6 upgrades</li><li>Repainting audits</li><li>Performance clean-up</li></ul>
+          <div class="price">From <b>$120</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools" class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Tools & toolkits</h2>
+        <p>Free open-source scripts on TradingView, and ready-made kits for traders who code their own systems.</p>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <span class="tag">Free</span>
+          <h3>Open-source scripts</h3>
+          <p>Useful, well-documented indicators published openly on TradingView. Learn from the code, use them freely.</p>
+          <div class="price">Follow <b class="mono" style="font-size:16px">@ArkaQuant</b> on TradingView</div>
+        </div>
+        <div class="card">
+          <span class="tag soon">Coming soon</span>
+          <h3>Pine v6 Strategy Template Pack</h3>
+          <p>Production-ready templates: session filters, risk inputs, multi-timeframe logic done safely, and webhook alerts.</p>
+          <div class="price"><b>$39</b> one-time</div>
+        </div>
+        <div class="card">
+          <span class="tag soon">Coming soon</span>
+          <h3>Premium indicator suite</h3>
+          <p>A subscription bundle of our invite-only TradingView tools, delivered through TradingView's own marketplace.</p>
+          <div class="price">Monthly plan</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How it works</h2>
+        <p>Simple, written and async. No calls needed.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Share your rules</h3><p>Describe entries, exits and visuals in plain words. Screenshots help.</p></div>
+        <div class="step"><h3>Get a fixed quote</h3><p>Price, delivery date and scope in writing within 24 hours.</p></div>
+        <div class="step"><h3>We build & test</h3><p>Coded in Pine v6, checked on several symbols and timeframes.</p></div>
+        <div class="step"><h3>Delivery & revisions</h3><p>Full source code, a setup note, and revisions included.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How we work</h2>
+        <p>Principles that protect you — and that we never bend.</p>
+      </div>
+      <div class="principles">
+        <div class="pr"><svg viewBox="0 0 24 24" fill="none" stroke="#2BC48A" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg><div><h3>No repainting</h3><p>Signals use confirmed bars only, so what you see in history is what you would have seen live.</p></div></div>
+        <div class="pr"><svg viewBox="0 0 24 24" fill="none" stroke="#2BC48A" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg><div><h3>No profit promises</h3><p>We build tools, not guarantees. Backtests are research, never a promise of future results.</p></div></div>
+        <div class="pr"><svg viewBox="0 0 24 24" fill="none" stroke="#2BC48A" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg><div><h3>Your code is yours</h3><p>Custom work is delivered with full source code. Your strategy logic stays confidential.</p></div></div>
+        <div class="pr"><svg viewBox="0 0 24 24" fill="none" stroke="#2BC48A" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg><div><h3>No trade calls</h3><p>We don't sell signals, tips or advice. We code the rules you decide on.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap faq">
+      <div class="sec-head"><h2>FAQ</h2></div>
+      <details><summary>How long does a project take?</summary><p>Most indicators are delivered in 2–4 days; full strategies with automation in 5–10 days. You get a firm date with your quote.</p></details>
+      <details><summary>Do I get the source code?</summary><p>Yes. Custom projects include the full, commented Pine Script source and a short setup guide.</p></details>
+      <details><summary>Can you connect alerts to my broker or exchange?</summary><p>We build TradingView webhook alerts in the format your execution platform expects. Connecting and running the account stays with you, under your broker's rules.</p></details>
+      <details><summary>Will the strategy make money?</summary><p>No one can promise that. We make sure your rules are coded exactly as specified and tested honestly; trading decisions and results are yours.</p></details>
+      <details><summary>How do I pay?</summary><p>Through the freelance platform you hire us on, or by invoice for direct projects.</p></details>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <div class="box">
+        <h2>Have a strategy idea?</h2>
+        <p>Send your rules and get a fixed quote within 24 hours.</p>
+        <div class="cta">
+          <a class="btn btn-sun" href="mailto:info@arkaquant.org?subject=Project%20enquiry">info@arkaquant.org</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <span>© 2026 Arka Quant</span>
+      <span>arkaquant.org</span>
+    </div>
+    <p class="disc">Arka Quant provides software development and trading-tool coding services. We do not provide investment advice, research recommendations, trading signals or tips, and we do not manage money. Nothing on this site is a recommendation to buy or sell any security. Past or backtested performance does not guarantee future results. Trading involves substantial risk of loss.</p>
+  </div>
+</footer>
+
+</body>
+</html>
