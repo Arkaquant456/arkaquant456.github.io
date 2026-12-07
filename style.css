@@ -1,4 +1,6 @@
 
+.card.big .from{color:var(--muted);text-decoration:line-through;font-size:20px;margin-top:14px}.card.big .to{font-size:44px;font-weight:800;color:var(--gold);line-height:1.1;margin:4px 0 8px}
+
 :root{--ink:#070B14;--ink2:#0F1626;--ink3:#151E33;--line:#243150;--text:#EEF2F9;--muted:#9AA6BD;
 --gold:#F5B301;--gold2:#FFD966;--up:#22E07A;--down:#FF4D5E;--r:18px;--max:1160px}
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
