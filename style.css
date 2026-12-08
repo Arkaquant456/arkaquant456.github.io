@@ -26,6 +26,7 @@
 .rk h3{margin:14px 0 6px}.rk p{color:var(--muted);margin:0;font-size:14.5px}
 .cmp.vs td:first-child{color:var(--text);font-weight:600}.cmp.vs td:nth-child(2){color:var(--muted)}
 .lab .card{border-style:dashed}
+.grid2.audit{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}@media(max-width:920px){.grid2.audit{grid-template-columns:1fr}}
 @media(max-width:600px){.term{font-size:12px}.term .ln b{display:block;min-width:0}.term .mut{display:block;margin-left:0}}
 @media(max-width:900px){.pipe{grid-template-columns:1fr}.pipe .arrow{height:26px}.pipe .arrow:after{left:50%;right:auto;top:4px;bottom:4px;width:2px;height:auto}.pipe .arrow:before{display:none}.risk{grid-template-columns:1fr}}
 
